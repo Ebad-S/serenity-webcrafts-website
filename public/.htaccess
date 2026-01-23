@@ -1,0 +1,52 @@
+# Apache .htaccess Configuration
+# For traditional hosting with Apache server
+
+<IfModule mod_rewrite.c>
+  # Enable Rewrite Engine
+  RewriteEngine On
+  
+  # Force HTTPS redirect
+  RewriteCond %{HTTPS} off
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  
+  # Force www (optional - uncomment if you want www)
+  # RewriteCond %{HTTP_HOST} !^www\.
+  # RewriteCond %{HTTPS}s on(s)|
+  # RewriteRule ^ http%1://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  
+  # Handle React Router
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
+
+# Security Headers
+<IfModule mod_headers.c>
+  # Force HTTPS
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+  
+  # Upgrade insecure requests
+  Header always set Content-Security-Policy "upgrade-insecure-requests"
+  
+  # Prevent MIME type sniffing
+  Header always set X-Content-Type-Options "nosniff"
+  
+  # Prevent clickjacking
+  Header always set X-Frame-Options "DENY"
+  
+  # Enable XSS protection
+  Header always set X-XSS-Protection "1; mode=block"
+  
+  # Referrer policy
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Prevent directory browsing
+Options -Indexes
+
+# Compress assets
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+</IfModule>
